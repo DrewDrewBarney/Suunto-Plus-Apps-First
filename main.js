@@ -50,6 +50,12 @@ function onLoad(input, output) {
   var secs = localStorage.getItem("last10kSecs");
   var last10kTime = parseInt(mins) + parseInt(secs) / 60;
   Riegel.init(last10kTime);
+
+  try{
+    Machine.show();
+  }catch (e) {
+    systemEvent("Exception: " + e);
+  }
 }
 
 /* Other available callbacks:
@@ -240,7 +246,7 @@ var WheelProducer = function (wheelValues) {
           "left:" + (50 - this.wheelWidth * this.mapNormal(Riegel.AS)) + "%;"
       });
       //Tools.dump("wheel background", wheel);
-      systemEvent("mapNormal ", this.mapNormal(Riegel.AS));
+      //systemEvent("mapNormal ", this.mapNormal(Riegel.AS));
 
       //return "<h1>nada</h1>";
       // THE POINTER
@@ -257,21 +263,28 @@ var WheelProducer = function (wheelValues) {
 
       for (var i = 0; i < wheelValues.length; i++) {
         var left = i * width;
+
         var tile = Tag('div', { "style": "height:100%; top:0%; width:" + width + "%;" });
-        var text = wheelValues[i].label;
-        var tileAS = Tag('div',
+
+        var label = Tag('div',
           {
             "style":
-              "width:100%; height:100%;" +
-              "text-align:center;top:calc(50% - 0.5em);"
-          }, text);
+              "width:100%;" +
+              "top:calc(50%);" +
+              "transform: translateY(-50%);" +
+              " height:fit-content;" +
+              "text-align: center;" +
+              "overflow:visible;"
+          }, wheelValues[i].label);
+
         tile.appendAttribute("style", "left:" + left + "%; background-color:" + wheelValues[i].color + ";");
-        tile.addChild(tileAS);
+        tile.addChild(label);
         wheel.addChild(tile);
       }
       wheel.addChild(pointer);
 
       //systemEvent("html = ", wheel.render());
+      //systemEvent("wheel", wheel.render());
       return wheel.render();
     }
   }
@@ -334,13 +347,13 @@ var MachineProducer = function () {
       var activeBorders = ["border-bottom", "border-right", "border-top", "border-left"];
       var activeBorder = activeBorders[Machine.remainder100s()];
       var lastActiveBorder = Machine.remainder100s() ? activeBorders[Machine.remainder100s() - 1] : null;
-      systemEvent("activeBorder", activeBorder);
+      //systemEvent("activeBorder", activeBorder);
       switch (Machine.state) {
 
         case Machine.States.STRIDERS:
           setText("#-strides-rep", "STRIDE " + Machine.strideCount.toFixed(0));
           setText("#-strides-distance", Machine.lapDistance().toFixed(0) + "m");
-          setText("#-strides-progress", "En-y-va!");
+          setText("#-strides-progress", "Runfrit!");
           break;
 
         case Machine.States.INTERVAL:
@@ -378,6 +391,13 @@ var MachineProducer = function () {
               break;
           }
 
+        case Machine.States.NULL:
+          var flashRingColors = ["RED", "GREEN", "BLUE", "YELLOW"];
+          setStyle("#-flash-border", "border-top-color", flashRingColors[(Machine.generalCounter+3) % 4]);
+          setStyle("#-flash-border", "border-right-color", flashRingColors[(Machine.generalCounter + 2) % 4]);
+          setStyle("#-flash-border", "border-bottom-color", flashRingColors[(Machine.generalCounter + 1) % 4]);
+          setStyle("#-flash-border", "border-left-color", flashRingColors[(Machine.generalCounter + 0) % 4]);
+          break;
 
         default:
           break;
@@ -482,7 +502,7 @@ var MachineProducer = function () {
             } else {
               // undo the lap increment as interval not long enough
               this.lapCount = this.lapCount > 0 ? this.lapCount - 1 : this.lapCount;
-              systemEvent("undoing lap count");
+              //systemEvent("undoing lap count");
             }
           }
           break;
