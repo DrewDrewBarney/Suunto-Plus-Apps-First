@@ -1,0 +1,69 @@
+<uiView>
+
+  <div id="suuntoplus" style="background-color:rgb(0, 0, 0);">
+
+    <!-- 
+      // THE TITLE 
+    -->
+    <div id="-title-bar" style="color:rgb(0, 0, 0);background-color:rgb(0, 0, 0); width:100%;height:20%;">
+      <div id="-lap" class="sp-t-m" style="top:calc(60% - 50%e);left:calc(50% - 50%e);font-weight: bold;">
+        --
+      </div>
+    </div>
+
+
+
+    <!--
+      // THE ALLURE SPECIFIQUE WHEEL
+    -->
+
+    <div class="cm-mid sp-t-s" style="Z-index:5;top:calc(30% - 100%e);left:calc(50% - 50%e);">
+      AS
+    </div>
+
+    <div class="sp-t-l" id="-wheel-container"
+      style="top:30%;left:0%;width:100%; height:30%;background-color: rgb(0, 0, 0);">
+      --
+
+    
+
+    <!--
+      // THE TRACK, 100S, REMAINDER REPRESENTATION OF THE LAP PROGRESS
+    -->
+
+    <div class="cm-mid sp-t-s" style="bottom:calc(35% - 50%e);left:calc(50% - 50%e);">
+      L H M
+    </div>
+
+    <div id="-lap-distance" class="sp-d-l"
+      style="bottom:calc(23% - 50%e); left:calc(37% - 50%e);height:calc(30% - 50%e);color:rgb(241, 74, 19);">
+      --
+    </div>
+
+    <!--
+      // THE METERS IN THE LAP
+    -->
+
+    <!--
+    <div class="cm-mid sp-t-s" style="bottom:calc(29% - 50%e);left:calc(50% - 50%e);">
+      m
+    </div>
+
+    <div id="lapDistance" class="sp-d-s f-num" style="bottom:calc(16% - 50%e);left:calc(50% - 50%e);">
+      --
+    </div>
+    -->
+
+
+  </div>
+
+  <!-- Override lap button in the sports app view 
+
+  <userInput>
+    <pushButton name="up" onClick="$.put('/Zapp/{zapp_index}/Event', 99, null, 'int32');" />
+    <pushButton name="next" onClick="$.put('/Zapp/{zapp_index}/Event', 100, null, 'int32');" />
+    <pushButton name="down" onClick="$.put('/Zapp/{zapp_index}/Event', 101, null, 'int32');" />
+  </userInput>
+  -->
+
+</uiView>

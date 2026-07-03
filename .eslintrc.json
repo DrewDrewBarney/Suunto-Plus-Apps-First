@@ -1,0 +1,20 @@
+{
+  "root": true,
+  "overrides": [
+    {
+      "files": ["scratch.js"],
+      "env": {
+        "node": true,
+        "es6": false
+      },
+      "parserOptions": {
+        "ecmaVersion": 5,
+        "sourceType": "script"
+      },
+      "rules": {
+        "no-undef": "error",
+        "no-unused-vars": "warn"
+      }
+    }
+  ]
+}
