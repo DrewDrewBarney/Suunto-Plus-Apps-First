@@ -1,58 +1,64 @@
 {
-  "name": "First",
-  "version": "1.0",
-  "author": "Author",
-  "description": "Sports app",
-  "type": "feature",
-  "usage": "workout",
-  "modificationTime": 1774075527,
-  "in": [
-    {
-      "name": "Speed",
-      "source": "/Activity/Current/Speed",
-      "type": "subscribe"
-    },
-    {
-      "name": "Duration",
-      "source": "Activity/Move/-1/Duration/Current",
-      "type": "subscribe"
-    },
-    {
-      "name": "Distance",
-      "source": "Activity/Move/-1/Distance/Current",
-      "type": "subscribe"
-    },
-    {
-      "name": "HR",
-      "source": "Activity/Move/-1/HeartRate/Current",
-      "type": "subscribe"
-    }
-  ],
-  "out": [
-  ],
-  "template": [
-    {
-      "name": "flash.html"
-    }, {
-      "name": "interval.html"
-    }, {
-      "name": "recovery.html"
-    }, {
-      "name": "strides.html"
-    }, {
-      "name": "pause.html"
-    }
-  ],
-  "settings": [
-    {
-      "shownName": "recent best flat 10k duration, whole minutes",
-      "path": "last10kMins",
-      "type": "int"
-    },
-    {
-      "shownName": "recent best flat 10k, remaining seconds",
-      "path": "last10kSecs",
-      "type": "int"
-    }
-  ]
+	"name": "First",
+	"version": "1.0",
+	"author": "Author",
+	"description": "Sports app",
+	"type": "feature",
+	"usage": "workout",
+	"modificationTime": 1774075527,
+	"in": [
+		{
+			"name": "Speed",
+			"source": "/Activity/Current/Speed",
+			"type": "subscribe"
+		},
+		{
+			"name": "Duration",
+			"source": "Activity/Move/-1/Duration/Current",
+			"type": "subscribe"
+		},
+		{
+			"name": "Distance",
+			"source": "Activity/Move/-1/Distance/Current",
+			"type": "subscribe"
+		},
+		{
+			"name": "HR",
+			"source": "Activity/Move/-1/HeartRate/Current",
+			"type": "subscribe"
+		}
+	],
+	"out": [],
+	"template": [
+		{
+			"name": "flash.html"
+		},
+		{
+			"name": "interval.html"
+		},
+		{
+			"name": "recovery.html"
+		},
+		{
+			"name": "strides.html"
+		},
+		{
+			"name": "pause.html"
+		},
+		{
+			"name": "debug.html"
+		}
+	],
+	"settings": [
+		{
+			"shownName": "recent best flat 10k duration, whole minutes",
+			"path": "last10kMins",
+			"type": "int"
+		},
+		{
+			"shownName": "recent best flat 10k, remaining seconds",
+			"path": "last10kSecs",
+			"type": "int"
+		}
+	]
 }
