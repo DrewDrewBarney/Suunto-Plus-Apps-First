@@ -86,9 +86,9 @@ function evaluate(possiblyDodgyInput, output) {
 		// end hack
 
 
-		Simulator.update(cleanInput);
+		//Simulator.update(cleanInput);
 
-		show(cleanInput);
+		//show(cleanInput);
 
 		Machine.update(cleanInput);
 		Machine.show();
