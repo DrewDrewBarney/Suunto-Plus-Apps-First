@@ -7,37 +7,73 @@
 // Globals (if requiring producers (working code) these must be initialized in event driven methods such as the onLoad event)
 ////////////////////////////////////////////////////
 
+
+//wheels
+
+var intervalWheel = [
+	{ label: ">", as: 10000 },
+	{ label: "ok", as: 3000 },
+	{ label: "<", as: 100 },
+	{ label: "42", as: 42 },
+	{ label: "21", as: 21 },
+	{ label: "10", as: 10 },
+	{ label: "5", as: 5 },
+	{ label: "3", as: 3 },
+	{ label: "1", as: 1 }
+];
+
+/*
+var recoveryWheel = [
+	{ label: "slow", as: 10000 },
+	{ label: "ok", as: 3000 },
+	{ label: "ultra", as: 100 },
+	{ label: "m", as: 42 },
+	{ label: "m/2", as: 21 },
+	{ label: "x", as: 10 },
+	{ label: "x", as: 5 },
+	{ label: "x", as: 3 },
+	{ label: "x", as: 1 }
+];
+*/
+
+//endWheels
+
+
 var Machine = null;
-var ASrecoveryWheel = null;
-var ASintervalWheel = null;
 
 
 
-function evaluate(dodgyInput, output) {
+function evaluate(possiblyDodgyInput, output) {
 
-	var cleanInput = {};
+	var result = {};
 
 	var hack = function (args) {
 
 		if (typeof args[0] === "object") {
-			// all good
-			cleanInput = dodgyInput;
+			// probably all good
+			////////////////////
+			result.Speed = possiblyDodgyInput.Speed;
+			result.Duration = possiblyDodgyInput.Duration;
+			result.Distance = possiblyDodgyInput.Distance;
+			result.HR = possiblyDodgyInput.HR;
 		} else {
 			// gash hard coded but no choice
 			var arg = args[1];
-			cleanInput.Speed = isNaN(arg[0]) ? 0 : arg[0];
-			cleanInput.Duration = isNaN(arg[1]) ? 0 : arg[1];
-			cleanInput.Distance = isNaN(arg[2]) ? 0 : arg[2];
-			cleanInput.HR = isNaN(arg[3]) ? 0 : arg[3];
+			result.Speed = isNaN(arg[0]) ? 0 : arg[0];
+			result.Duration = isNaN(arg[1]) ? 0 : arg[1];
+			result.Distance = isNaN(arg[2]) ? 0 : arg[2];
+			result.HR = isNaN(arg[3]) ? 0 : arg[3];
 		}
+		return result;
 	};
 
-	var show = function () {
+	var show = function (cleanInput) {
 		setText("#-speed", "speed: " + cleanInput.Speed.toFixed(2));
 		setText("#-duration", "duration: " + cleanInput.Duration.toFixed(0));
 		setText("#-distance", "distance: " + cleanInput.Distance.toFixed(0));
 		setText("#-hr", "hr: " + cleanInput.HR);
-		setText("#-state", "state: " + Machine.state);
+		setText("#-debug", "<div style = 'width:100%; height:100%; left:calc(50%); top:calc(50%); background-color:red;'>" + " state: " + Machine.state + "</div");
+		setText("#-state", "state: " + Machine.state + "");
 	}
 
 	try {
@@ -45,17 +81,17 @@ function evaluate(dodgyInput, output) {
 		// hack defective input when on watch
 		// long term stability not guaranteed
 		/////////////////////////////////////
-		hack(arguments);
+		var cleanInput = hack(arguments);
 		/////////////////////////////////////
 		// end hack
 
-		
-		Simulator.update(cleanInput);
-		show();
 
+		Simulator.update(cleanInput);
+
+		show(cleanInput);
 
 		Machine.update(cleanInput);
-		//Machine.show();
+		Machine.show();
 
 	} catch (e) {
 		setText("#-error", e.toString());
@@ -68,27 +104,10 @@ function evaluate(dodgyInput, output) {
 function onLoad(dodgyInput, output) {
 	Machine = MachineProducer();
 
-	ASrecoveryWheel = WheelProducer([
-		{ label: "slow", value: 10000 },
-		{ label: "ok", value: 3000 },
-		{ label: "fast", value: 42 }
-	]);
-
-	ASintervalWheel = WheelProducer([
-		{ label: "21", value: 21 },
-		{ label: "10", value: 10 },
-		{ label: "5", value: 5 },
-		{ label: "3", value: 3 },
-		{ label: "1", value: 1.5 }
-	]);
-
-	/*
-	var mins = localStorage.getItem("last10kMins");
-	var secs = localStorage.getItem("last10kSecs");
+	var mins = localStorage.getItem("last10kMins") || 90;
+	var secs = localStorage.getItem("last10kSecs") || 0;
 	var last10kTime = parseInt(mins) + parseInt(secs) / 60;
-	*/
 
-	var last10kTime = 53;
 	Riegel.init(last10kTime);
 
 }
@@ -108,19 +127,21 @@ function onPoolLength() {}       // Is evaluated after each pool length (swimmin
 // the screen by returning the wanted HTML template.
 function getUserInterface() {
 
-	return { template: 'debug' };
+	//return { template: 'debug' };
 
 	switch (Machine.state) {
-		case Machine.States.NULL:
+		case Machine.States.INITIAL:
 			return { template: 'flash' };
 		case Machine.States.STATIONARY:
 			return { template: 'pause' };
-		case Machine.States.RECOVERY:
-			return { template: 'recovery' };
-		case Machine.States.INTERVAL:
-			return { template: 'interval' };
 		case Machine.States.STRIDERS:
 			return { template: 'strides' };
+		case Machine.States.RECOVERY:
+		//return {template:"recovery"};
+		case Machine.States.INTERVAL:
+			return { template: 'interval' };
+		default:
+			return { template: "flash" }
 	}
 
 }
@@ -146,7 +167,6 @@ function getSummaryOutputs(dodgyInput, output) {
 var Tools = {
 
 	_dump: function (value) {
-		//systemEvent("value pre _dump", "= "+value);
 
 		var result = "{";
 
@@ -158,7 +178,7 @@ var Tools = {
 					result += key + "(),";
 					break;
 				case "object":
-					result += this._dump(value[key]);
+					result += this._dump(value[key]) + ",";
 					break;
 				default:
 					result += key + " = " + value[key] + ",";
@@ -169,26 +189,8 @@ var Tools = {
 	},
 
 	dump: function (label, value) {
-		//systemEvent("value pre dump", "= "+value);
 		var result = this._dump(value);
-		//systemEvent("DUMPING " + label, result);
-		return result;
-	},
-
-	Gaussian: function (x, centre, spread) {
-		return Math.exp(-Math.pow((x - centre) / spread, 2));
-	},
-
-	Spectrum: function (p) {
-		var spread = 0.5;
-		var red = 255 * Tools.Gaussian(p, 1, spread);
-		var green = 255 * Tools.Gaussian(p, 0, spread);
-		var blue = 255 * Tools.Gaussian(p, 0.5, spread);
-		red = Math.floor(red);
-		green = Math.floor(green);
-		blue = Math.floor(blue);
-
-		return "rgb(" + red + "," + green + "," + blue + ")";
+		systemEvent(label, result);
 	}
 
 }
@@ -216,121 +218,79 @@ var Riegel = {
 		}
 	},
 
-}
+};
 
 
-
-var WheelProducer = function (wheelValues) {
-	var result = {
-		wheelWidth: 100,
-		//mapAnchors: wheelValues,
-
-		init: function () {
-			var len = wheelValues.length;
+var mapNormal = function (as, wheel) {
 
 
-			this.wheelWidth = 50 * len;
+	// pad the wheel for extrapolation
+	//////////////////////////////////
+
+	// value to add to the left
+	var asLowest = wheel[0].as;
+	var asNextLowest = wheel[1].as;
+	var padLeft = (asLowest * asLowest) / asNextLowest;
+
+	// value to add to the right
+	var asHighest = wheel[wheel.length - 1].as;
+	var asNextHighest = wheel[wheel.length - 2].as;
+	var padRight = (asHighest * asHighest) / asNextHighest;
+
+	// pad the wheel with the leftmost and rightmost as values
+	var bigWheel = [];
+	bigWheel.push({ as: padLeft });
+	for (var i = 0; i < wheel.length; i++) {
+		bigWheel.push({ as: wheel[i].as });
+	}
+	bigWheel.push({ as: padRight });
+
+	// add the mapping to the wheel
+	///////////////////////////////
+	var step = 1 / (bigWheel.length - 2);
+	var p = -step / 2;
+	for (var i = 0; i < (bigWheel.length); i++) {
+		bigWheel[i].p = p;
+		p += step;
+	}
+
+	Tools.dump("bigWheel", bigWheel);
+
+	// as cutoffs
+	var asMax = Math.sqrt(padLeft * asLowest);
+	var asMin = Math.sqrt(padRight * asHighest);
+	as = as < asMin ? asMin : as;
+	as = as > asMax ? asMax : as;
 
 
+	// find the straddling values
+	var found = bigWheel.length;
+	var result = 0;
 
-			for (var i = 0; i < len; i++) {
-				wheelValues[i].color = Tools.Spectrum(i / len);
-				wheelValues[i].p = i / len;
-			};
-			//Tools.dump("wheel values", wheelValues);
-		},
-
-		mapNormal: function (as) {
-			//this.init();
-
-			var found = wheelValues.length;
-			var result = 0;
-
-			for (var i = 0; i < wheelValues.length; i++) {
-				if (as >= wheelValues[i].value) {
-					found = i;
-					break;
-				}
-			}
-
-			if (found === 0) { // as larger or equal to first value, so mapped or clipped to left edge
-				result = 0.0;
-			} else if (found === wheelValues.length) { // as smaller than last value, so clipped to right edge
-				result = 1.0;
-			} else {
-
-				var as1 = wheelValues[found - 1].value;
-				var ank1 = wheelValues[found - 1].p;
-				var as2 = wheelValues[found].value;
-				var ank2 = wheelValues[found].p;
-
-				//Tools.dump("wheel values ", wheelValues);
-
-				var p = (Math.log(as) - Math.log(as1)) / (Math.log(as2) - Math.log(as1));
-				result = (1 - p) * ank1 + p * ank2;
-
-			}
-			return result;
-		},
-
-		renderWheel: function () {
-
-			// THE WHEEL, WIDER THAN 100%, MOVES LEFT OR RIGHT
-			var wheel = Tag('div', {
-				"style": "visibility:visible;width:" + this.wheelWidth + "%;height:100%;top:0%;" +
-					"color:rgb(0, 0, 0);" +
-					"background-color:" + wheelValues[0].color + ";" +
-					//"left:0%"
-					"left:" + (50 - this.wheelWidth * this.mapNormal(Riegel.AS)) + "%;"
-			});
-			//Tools.dump("wheel background", wheel);
-			//systemEvent("mapNormal ", this.mapNormal(Riegel.AS));
-
-			//return "<h1>nada</h1>";
-			// THE POINTER
-
-			var pointer = Tag('div', {
-				"style":
-					"width:5px; height:100%;" +
-					"left:" + 100 * this.mapNormal(Riegel.AS) + "%;" +
-					"color:transparent; background-color:rgba(255, 255, 255, 0.666);"
-			}, "V");
-
-
-			var width = 100 / wheelValues.length;
-
-			for (var i = 0; i < wheelValues.length; i++) {
-				var left = i * width;
-
-				var tile = Tag('div', { "style": "height:100%; top:0%; width:" + width + "%;" });
-
-				var label = Tag('div',
-					{
-						"style":
-							"width:100%;" +
-							"top:calc(50%);" +
-							"transform: translateY(-50%);" +
-							" height:fit-content;" +
-							"text-align: center;" +
-							"overflow:visible;"
-					}, wheelValues[i].label);
-
-				tile.appendAttribute("style", "left:" + left + "%; background-color:" + wheelValues[i].color + ";");
-				tile.addChild(label);
-				wheel.addChild(tile);
-			}
-			wheel.addChild(pointer);
-
-			//systemEvent("html = ", wheel.render());
-			//systemEvent("wheel", wheel.render());
-			return wheel.render();
+	for (var i = 0; i < bigWheel.length; i++) {
+		if (as >= bigWheel[i].as) {
+			found = i;
+			break;
 		}
 	}
-	result.init();
+
+	var as1 = bigWheel[found - 1].as;
+	var as2 = bigWheel[found].as;
+	var ank1 = bigWheel[found - 1].p;
+	var ank2 = bigWheel[found].p;
+
+	// interpolate geometrically
+	var p = (Math.log(as) - Math.log(as1)) / (Math.log(as2) - Math.log(as1));
+	result = (1 - p) * ank1 + p * ank2;
 	return result;
-}
+};
 
-
+var wheelLeft = function (as, wheel) {
+	var wheelWidth = 42 * wheel.length;
+	var p = mapNormal(as, wheel);
+	var left = 50 - p * wheelWidth;
+	return left;
+};
 
 
 
@@ -338,7 +298,7 @@ var WheelProducer = function (wheelValues) {
 var MachineProducer = function () {
 
 	var States = Object.freeze({
-		NULL: "NULL",
+		INITIAL: "INITIAL",
 		STATIONARY: "STATIONARY",
 		RECOVERY: "RECOVERY",
 		INTERVAL: "INTERVAL",
@@ -353,8 +313,8 @@ var MachineProducer = function () {
 		OUT_OF_STATE_COUNT_MAX: 3,
 		outOfStateCounter: 0,
 		States: States,
-		state: States.NULL,
-		oldState: States.NULL,
+		state: States.INITIAL,
+		oldState: States.INITIAL,
 		generalCounter: 0,
 		lapCount: 0,
 		strideCount: 0,
@@ -371,40 +331,44 @@ var MachineProducer = function () {
 
 		show: function () {
 
-
-
 			// helper function
-			var showProgress = function (target) {
-				setText("#-" + target + "-rep", "REP " + Machine.lapCount.toFixed(0));
-				setText("#-" + target + "-whole-laps", Machine.wholeLaps().toFixed(0));
-				setStyle("#-interval-whole-laps", "color", Machine.wholeLaps() ? "WHITE" : "GREEN");
-				if (!Machine.remainder100s()) setStyle("#-" + target + "-whole-laps", "border-color", "rgb(218, 72, 109)");
-				setStyle("#-" + target + "-whole-laps", activeBorder + "-color", Machine.generalCounter % 2 ? "white" : "rgb(218, 72, 109)");
-				setStyle("#-" + target + "-whole-laps", lastActiveBorder + "-color", "white");
-				setText("#-" + target + "-lap-distance", Machine.lapDistance().toFixed(0));
+			var showProgress = function () {
+				setText("#-interval-rep", "REP " + Machine.lapCount.toFixed(0));
+				setText("#-interval-lap-distance", Machine.lapDistance().toFixed(0));
+
+				// THE LAP GRAPHIC AND NUMBER
+				for (var i = 0; i < 4; i++) {
+					setStyle("#-mask-" + i, "visibility", "VISIBLE");
+				}
+
+				var flash = Machine.generalCounter % 2;
+				for (var i = 0; i < flash + Machine.remainder100s(); i++) {
+					setStyle("#-mask-" + i, "visibility", "HIDDEN");
+				}
+				setText("#-interval-whole-laps", Machine.wholeLaps().toFixed(0));
+				// END OF LAP GRAPHIC AND NUMBER
 			};
 
-			//systemEvent("renderwheel", ASToWheel.renderWheel());
-			var activeBorders = ["border-bottom", "border-right", "border-top", "border-left"];
-			var activeBorder = activeBorders[Machine.remainder100s()];
-			var lastActiveBorder = Machine.remainder100s() ? activeBorders[Machine.remainder100s() - 1] : null;
-			//systemEvent("activeBorder", activeBorder);
 			switch (Machine.state) {
 
 				case Machine.States.STRIDERS:
 					setText("#-strides-rep", "STRIDE " + Machine.strideCount.toFixed(0));
-					setText("#-strides-distance", Machine.lapDistance().toFixed(0) + "m");
+					setText("#-strides-distance", Machine.lapDistance().toFixed(0));
 					setText("#-strides-progress", "Runfrit!");
 					break;
 
 				case Machine.States.INTERVAL:
-					setText("#-interval-wheel-container", ASintervalWheel.renderWheel());
-					showProgress("interval");
+					setStyle("#-interval-title-bar", "visibility", "VISIBLE");
+					var left = wheelLeft(Riegel.AS, intervalWheel);
+					setStyle("#-interval-wheel", "left", left + "%");
+					showProgress();
 					break;
 
 				case Machine.States.RECOVERY:
-					setText("#-recovery-wheel-container", ASrecoveryWheel.renderWheel());
-					showProgress("recovery");
+					setStyle("#-interval-title-bar", "visibility", "HIDDEN");
+					var left = wheelLeft(Riegel.AS, intervalWheel);
+					setStyle("#-interval-wheel", "left", left + "%");
+					showProgress();
 					break;
 
 				case Machine.States.STATIONARY:
@@ -415,29 +379,22 @@ var MachineProducer = function () {
 						lapText = Machine.strideCount.toFixed(0) + " STR"
 					}
 					setText("#-stationary-rep", lapText);
-					setText("#-stationary-duration", Machine.lapDuration().toFixed(0) + "s");
-					setStyle("#-snake", "border-width", "0px");
-					switch (this.generalCounter % 4) {
-						case 0:
-							setStyle("#-snake", "border-left-width", "10px");
-							break;
-						case 1:
-							setStyle("#-snake", "border-top-width", "10px");
-							break;
-						case 2:
-							setStyle("#-snake", "border-right-width", "10px");
-							break;
-						case 3:
-							setStyle("#-snake", "border-bottom-width", "10px");
-							break;
+					setText("#-stationary-duration", Machine.lapDuration().toFixed(0));
+
+				case Machine.States.INITIAL:
+
+					var locations = [
+						{ left: "0%", top: "0%" },
+						{ left: "50%", top: "0%" },
+						{ left: "50%", top: "50%" },
+						{ left: "0%", top: "50%" }
+					];
+
+					for (var i = 0; i < 4; i++) {
+						setStyle("#-loc-" + i, "left", locations[(Machine.generalCounter + i) % 4].left);
+						setStyle("#-loc-" + i, "top", locations[(Machine.generalCounter + i) % 4].top);
 					}
 
-				case Machine.States.NULL:
-					var flashRingColors = ["RED", "GREEN", "BLUE", "YELLOW"];
-					setStyle("#-flash-border", "border-top-color", flashRingColors[(Machine.generalCounter + 3) % 4]);
-					setStyle("#-flash-border", "border-right-color", flashRingColors[(Machine.generalCounter + 2) % 4]);
-					setStyle("#-flash-border", "border-bottom-color", flashRingColors[(Machine.generalCounter + 1) % 4]);
-					setStyle("#-flash-border", "border-left-color", flashRingColors[(Machine.generalCounter + 0) % 4]);
 					break;
 
 				default:
@@ -449,9 +406,9 @@ var MachineProducer = function () {
 
 		stateControl: function () { // change of state logic
 
-			systemEvent(Riegel.AS);
+			//systemEvent(Riegel.AS);
 
-			var currentState = Machine.States.NULL;
+			var currentState = Machine.States.INITIAL;
 
 			if (Riegel.AS < this.AS_INTERVAL_STRIDERS) {
 				currentState = Machine.States.STRIDERS;
@@ -486,8 +443,6 @@ var MachineProducer = function () {
 
 			//systemEvent(this.inputs.Speed);
 			Riegel.update(this.inputs.Speed);
-
-			//systemEvent(Riegel.AS);
 
 			this.stateControl();
 
@@ -527,6 +482,7 @@ var MachineProducer = function () {
 
 				case Machine.States.STRIDERS:
 					this.strideCount++;
+					playIndication("interval");
 					break;
 
 				case Machine.States.INTERVAL:
@@ -534,7 +490,7 @@ var MachineProducer = function () {
 					playIndication("interval");
 					// remember the recovery distance from last
 					if (this.lapCount > 1 && this.state === Machine.States.RECOVERY) {
-						var putative = Math.floor(this.lapDistance() / 100) * 100;
+						var putative = Math.floor(this.lapDistance() / 50) * 50;
 						this.targetRecoveryDistance = putative ? putative : this.targetRecoveryDistance;
 					}
 					break;
@@ -543,7 +499,7 @@ var MachineProducer = function () {
 				case Machine.States.STATIONARY:
 					if (this.state === Machine.States.INTERVAL) {
 						// ok, dropped back from interval, but was it long enough to count for a lap and for next lap alarm indication
-						var quantizedIntervalDistance = Math.floor(this.lapDistance() / 100) * 100;
+						var quantizedIntervalDistance = Math.floor(this.lapDistance() / 50) * 50;
 						if (quantizedIntervalDistance > 0) {
 							this.targetIntervalDistance = quantizedIntervalDistance;
 						} else {
@@ -600,10 +556,10 @@ var MachineProducer = function () {
 
 
 		scrape: function (cleanInput) {
-			this.inputs.Duration =cleanInput.Duration;
-			this.inputs.Distance =cleanInput.Distance;
-			this.inputs.Speed =cleanInput.Speed;
-			this.inputs.HR =cleanInput.HR; // suunto native hr in Hz
+			this.inputs.Duration = cleanInput.Duration;
+			this.inputs.Distance = cleanInput.Distance;
+			this.inputs.Speed = cleanInput.Speed;
+			this.inputs.HR = cleanInput.HR; // suunto native hr in Hz
 
 			//Tools.dump("this.input", this.input);
 
@@ -627,8 +583,8 @@ var workoutPhases = {
 	},
 	pause: {
 		name: "pause",
-		distance: 50,
-		speed: 0
+		distance: 5,
+		speed: 0.2
 	},
 	warm: {
 		name: "warmup",
@@ -640,6 +596,11 @@ var workoutPhases = {
 		distance: 50,
 		speed: 3.3
 	},
+	longInterval: {
+		name: "longInterval",
+		distance: 500,
+		speed: 3.3
+	},
 	stride: {
 		name: "stride",
 		distance: 50,
@@ -648,7 +609,7 @@ var workoutPhases = {
 	recovery: {
 		name: "recovery",
 		distance: 50,
-		speed: 2.6
+		speed: 2.8
 	},
 	cool: {
 		name: "cool",
@@ -669,9 +630,12 @@ var Workout = {
 		[
 			workoutPhases.ready,
 			workoutPhases.interval,
-
-			workoutPhases.stride,
 			workoutPhases.recovery,
+			workoutPhases.interval,
+			workoutPhases.recovery,
+			workoutPhases.interval,
+			workoutPhases.recovery,
+			workoutPhases.stride,
 			workoutPhases.pause,
 
 			/*
@@ -706,27 +670,25 @@ var Workout = {
 
 var Simulator = {
 
-	totalDistance:0,
+	totalDistance: 0,
 	startOfLapDistance: 0,
 	speed: 0,
 
 
 	update: function (cleanInput) {
 
-	this.speed = Workout.currentStep().speed;// * (1 + 0.01 * Math.sin(cleanInput.Duration));
-		this.totalDistance += this.speed; // 1 sec update approx, speed in meters per 	second	
-	
-	
-	var lapDistance = cleanInput.Distance - this.startOfLapDistance;
+		cleanInput.Speed = Workout.currentStep().speed * (1 + 0.01 * Math.sin(cleanInput.Duration));
+		this.totalDistance += cleanInput.Speed; // 1 sec update approx, speed in meters per 	second	
+
+
+		var lapDistance = this.totalDistance - this.startOfLapDistance;
 		setText("#-comment", "lapDistance: " + lapDistance.toFixed(0));
 
 		if (lapDistance > Workout.currentStep().distance) {
 			Workout.advance();
-			this.startOfLapDistance = cleanInput.Distance;
+			this.startOfLapDistance = this.totalDistance;
 		}
 
-
-		cleanInput.Speed = this.speed;
 		cleanInput.Distance = this.totalDistance;
 
 	}
@@ -746,61 +708,5 @@ function onEvent(input, output, eventId) {
 }
 */
 
-
-
-
-
-///////////////////////
-// BASIC HTML RENDERER
-///////////////////////
-
-var Tag = function (name, attributes, text) {
-
-	return {
-
-		name: name || "div",
-		attributes: attributes || {},
-		children: [],
-		text: text || "",
-
-		addChild: function (child) {
-			this.children.push(child);
-		},
-
-		appendAttribute: function (name, value) {
-			this.attributes[name] = this.attributes[name] ? this.attributes[name] + value : value;
-		},
-
-		_renderAttributes: function () {
-			var result = '';
-			for (var key in this.attributes) {
-				result += (" " + key + '="' + this.attributes[key] + '"');
-			}
-			return result;
-		},
-
-		_renderChildren: function () {
-			var result = "";
-			for (var i = 0; i < this.children.length; i++) {
-				result += this.children[i].render();
-			};
-			return result;
-		},
-
-		_renderText: function () {
-			return this.text;
-		},
-
-		render: function () {
-			var result = "<" + this.name;
-			result += this._renderAttributes();
-			result += ">";
-			result += this._renderText();
-			result += this._renderChildren();
-			result += "</" + this.name + ">";
-			return result;
-		}
-	};
-}
 
 

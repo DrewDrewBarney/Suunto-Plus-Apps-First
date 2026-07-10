@@ -1,70 +1,164 @@
 <uiView>
 
-  <div id="suuntoplus" style="background-color:rgb(255, 157, 0);">
+	<div id="suuntoplus">
 
-    <!-- 
-      // THE TITLE 
+
+		<!-- 
+      // THE RECOVERY TITLE 
     -->
-    <div id="-title-bar" style="color:rgb(0, 0, 0);background-color:rgb(237, 148, 23);top:0%; width:100%;height:15%;">
-      <div id="-lap" class="sp-t-m" style="top:calc(60% - 50%e);left:calc(50% - 50%e);font-weight: bold;">
-        INTERVAL
-      </div>
-    </div>
-    <!-- 
+		<div id="-recovery-title-bar" class="cm-fg" style="color:rgb(0, 0, 0);background-color:rgb(0, 255, 17);
+		width:100%;height:15%;">
+			<div id="-recovery-title" class="sp-t-m"
+				style="top:calc(60% - 50%e);left:calc(50% - 50%e);font-weight: bold;">
+				RECOVERY
+			</div>
+		</div>
+
+
+		<!-- 
+      // THE INTERVAL TITLE, OVERLAYS RECOVERY TITLE BY DEFAULT
+    -->
+		<div id="-interval-title-bar" class="cm-fg" style="color:rgb(0, 0, 0);background-color:rgb(255, 208, 0);
+		width:100%;height:15%;">
+			<div id="-interval-title" class="sp-t-m"
+				style="top:calc(60% - 50%e);left:calc(50% - 50%e);font-weight: bold;">
+				INTERVAL
+			</div>
+		</div>
+
+
+		<!-- 
       // THE LAP 
     -->
-    <div style="color:rgb(255, 255, 255);background-color:rgb(0, 0, 0); 
-      top:15%;width:100%;height:12%;">
-      <div id="-interval-rep" class="sp-t-m" style="top:calc(50% - 50%e);left:calc(50% - 50%e);font-weight: bold;">
-        Lap
-      </div>
-    </div>
-    
-    <!-- 
+		<div style="color:rgb(255, 255, 255);background-color:rgb(0, 0, 0); 
+      top:calc(15%);width:100%;height:12%;">
+			<div id="-interval-rep" class="sp-t-m"
+				style="top:calc(50% - 60%e);left:calc(50% - 50%e);font-weight: bold;">
+				Lap
+			</div>
+		</div>
+
+
+
+
+
+
+		<!-- 
       // THE WHEEL
     -->
-    <div id="-interval-wheel-container" class="sp-d-m"
-      style="
-      background-color:rgb(0, 0, 0);top:27%;width:100%;height:40%;">
-      <div>-</div>
-    </div>
 
-    <!-- 
+
+		<div style="width:100%;height:38%;left:0%;top:28%;">
+			<div id="-interval-wheel"
+				style="width:378%;height:100%;top:0%;color:rgb(255, 255, 255);background-color:black;left:0%"
+				class="sp-d-s">
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:0%; background-color:rgb(102,255,157);"
+					id="-tile-0">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-0">10000</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:11.11111111111111%; background-color:rgb(106,248,181);"
+					id="-tile-1">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-1">3000</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:22.22222222222222%; background-color:rgb(111,232,208);"
+					id="-tile-2">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-2">100</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:33.33333333333333%; background-color:rgb(121,208,232);"
+					id="-tile-3">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-3">42</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:44.44444444444444%; background-color:rgb(136,181,248);"
+					id="-tile-4">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-4">21</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:55.55555555555556%; background-color:rgb(157,157,255);"
+					id="-tile-5">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-5">10</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:66.66666666666666%; background-color:rgb(181,136,248);"
+					id="-tile-6">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-6">5</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:77.77777777777777%; background-color:rgb(208,121,232);"
+					id="-tile-7">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-7">3</div>
+				</div>
+				<div style="height:100%; top:0%; width:11.11111111111111%;left:88.88888888888889%; background-color:rgb(232,111,208);"
+					id="-tile-8">
+					<div style="color:black;width:100%;top:calc(50% - 50%e); height:fit-content;text-align: center;overflow:visible;"
+						id="-tile-label-8">1</div>
+				</div>
+			</div>
+			<div
+				style="width:20px; height:100%;left:50%;color:rgba(255, 255, 255, 0.666); background-color:rgba(255, 255, 255, 0.666);">
+				|</div>
+		</div>
+
+
+
+
+		<!-- 
       // THE PROGRESS
     -->
-    <div style="color:rgb(0, 0, 0);background-color:rgb(58, 56, 49); bottom:0%;width:100%;height:33%;">
-      <div class="sp-t-m" 
-        style="width:100%;height:100%;">
-        
-        <div style="width:40%;height:100%;
-          background-color:green;">
-          <div 
-            id = "-interval-whole-laps"
-            class="sp-t-l" 
-            style="top:calc(39.5% - 50%e);left:calc(95% - 100%e);
-            padding:3px 7px 3px 7px;
-            border:7px solid rgb(218, 72, 109);
-            border-radius:35%;
-            color:rgb(230, 226, 226);background-color:green;">
-            -
-          </div>
-        </div>
+		<div style="background-color:rgb(0, 0, 0); top:calc(67%);width:100%;height:33%;">
 
-        <div 
-          id = "-interval-lap-distance"
-          class = "sp-d-m"
-          style="top:calc(40% - 50%e);left:calc(63% - 50%e);
+
+			<div style="width:40%;height:100%;
+          		background-color:rgb(0, 0, 0);">
+
+				<div style="top:3%;left:60%;width:22%;height:60%;
+					border:7px solid rgb(222, 96, 113);
+					border-radius:35px;
+					background-color:rgb(0, 0, 0);">
+				</div>
+
+				<!-- THE MASKING SQUARES -->
+				<div id="-mask-0" style="left:0%;top:60%;width:100%;height:40%;z-index: 10;
+			 		background-color: rgb(0, 0, 0);visibility: hidden;">
+				</div>
+				<div id="-mask-1" style="left:75%;top:25%;width:100%;height:35%;z-index: 10;
+			 		background-color: rgb(0, 0, 0); visibility:hidden;">
+				</div>
+				<div id="-mask-2" style="left:0%;top:0%;width:100%;height:25%;z-index: 10;
+			 		background-color: rgb(0, 0, 0);visibility:hidden;">
+				</div>
+				<div id="-mask-3" style="left:0%;top:25%;width:75%;height:35%;z-index: 10;
+			 		background-color: rgb(0, 0, 0);visibility:hidden;">
+				</div>
+
+				<!-- THE LAP VALUE -->
+				<div id="-interval-whole-laps" class="sp-d-s" style="
+				 z-index:20;
+				 left:67%; top:3%;width:fit-content;height:fit-content;
+				 
+				 color:white;">
+					-
+				</div>
+
+
+			</div>
+
+			<div id="-interval-lap-distance" class="sp-d-m" style="top:calc(40% - 50%e);left:calc(63% - 50%e);
           color:white;
           ">-</div>
-  
-      </div>
-    </div>
 
 
-    <!--
+		</div>
+
+
+		<!--
     // Suunto Stuff
-    --> 
-  </div>
+    -->
+	</div>
 
 
 
